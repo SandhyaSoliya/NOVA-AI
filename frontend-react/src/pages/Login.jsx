@@ -20,8 +20,23 @@ const theme = localStorage.getItem("nova-theme") || "light";
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ email, password }),
 });
-      const data = await response.json();
+      const responseText = await response.text();
 
+let data = {};
+
+try {
+  data = responseText ? JSON.parse(responseText) : {};
+} catch {
+  throw new Error(
+    `Invalid server response (${response.status}). Check Render backend logs.`
+  );
+}
+
+if (!response.ok) {
+  throw new Error(
+    data.detail || data.message || `Login failed (${response.status})`
+  );
+}
       if (!response.ok) {
         throw new Error(data.detail || "Login failed");
       }

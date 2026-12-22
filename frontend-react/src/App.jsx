@@ -6,7 +6,7 @@ import "highlight.js/styles/github.css";
 import { useState, useRef, useEffect } from "react";
 import "./App.css";
 import { Routes, Route, Navigate } from "react-router-dom";
-import Login from "/pages/Login";
+import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 
 function parseNovaChoices(content) {
@@ -55,11 +55,10 @@ function ChatApp()  {
   const [conversationId, setConversationId] = useState(null);
   const [feedback, setFeedback] = useState({});
   const user = JSON.parse(localStorage.getItem("nova_user") || "null");
-
 const handleLogout = () => {
   localStorage.removeItem("nova_token");
   localStorage.removeItem("nova_user");
-  window.location.href = "/login";
+  window.location.replace("/login");
 };
   const handleInputChange = (e) => {
   setInput(e.target.value);
