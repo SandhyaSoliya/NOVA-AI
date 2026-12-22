@@ -447,11 +447,11 @@ def chat(
         raise
 
     except Exception as exc:
-        logger.exception("Chat request failed")
-        raise HTTPException(
-            status_code=502,
-            detail=f"Request failed: {str(exc)}"
-        )
+     logger.exception("Chat request failed: %s", exc)
+     raise HTTPException(
+        status_code=502,
+        detail="AI request failed. Check backend logs for details."
+    )
 
 
 # Get all saved conversations
