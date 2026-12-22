@@ -6,7 +6,7 @@ import "highlight.js/styles/github.css";
 import { useState, useRef, useEffect } from "react";
 import "./App.css";
 import { Routes, Route, Navigate } from "react-router-dom";
-import Login from "./pages/Login";
+import Login from "/pages/Login";
 import Signup from "./pages/Signup";
 
 function parseNovaChoices(content) {
