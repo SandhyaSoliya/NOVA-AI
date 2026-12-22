@@ -98,12 +98,12 @@ const handleLogout = () => {
 
   const loadConversations = async () => {
     try {
-      const response = await fetch(
-                "http://127.0.0.1:8000/conversations",
-                {
-                  headers: getAuthHeaders(),
-                }
-              );
+             const response = await fetch(
+         `${import.meta.env.VITE_API_URL}/conversations`,
+         {
+           headers: getAuthHeaders(),
+         }
+       );
       if (!response.ok) throw new Error("Failed to load chats");
       setConversations(await response.json());
     } catch (error) {
@@ -125,17 +125,17 @@ const handleLogout = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/chat", {
-        method: "POST",
-        headers: {
-           "Content-Type": "application/json",
-           ...getAuthHeaders(),
-         },
-        body: JSON.stringify({
-          messages: updatedMessages,
-          conversation_id: conversationId,
-        }),
-      });
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/chat`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    ...getAuthHeaders(),
+  },
+  body: JSON.stringify({
+    messages: updatedMessages,
+    conversation_id: conversationId,
+  }),
+});
 
       const data = await response.json();
 
@@ -181,17 +181,17 @@ const regenerateResponse = async () => {
   setLoading(true);
 
   try {
-    const response = await fetch("http://127.0.0.1:8000/chat", {
-      method: "POST",
-      headers: {
-          "Content-Type": "application/json",
-          ...getAuthHeaders(),
-        },
-      body: JSON.stringify({
-        messages: previousMessages,
-        conversation_id: conversationId,
-      }),
-    });
+   const response = await fetch(`${import.meta.env.VITE_API_URL}/chat`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    ...getAuthHeaders(),
+  },
+  body: JSON.stringify({
+    messages: previousMessages,
+    conversation_id: conversationId,
+  }),
+});
 
     const data = await response.json();
 
@@ -237,12 +237,12 @@ const regenerateResponse = async () => {
     if (loading) return;
 
     try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/conversations/${id}`,
-        {
-          headers: getAuthHeaders(),
-        }
-      );
+     const response = await fetch(
+  `${import.meta.env.VITE_API_URL}/conversations/${id}`,
+  {
+    headers: getAuthHeaders(),
+  }
+);
       if (!response.ok) throw new Error("Unable to open conversation");
 
       const data = await response.json();
@@ -261,13 +261,13 @@ const regenerateResponse = async () => {
     }
 
     try {
-      const response = await fetch(
-            `http://127.0.0.1:8000/conversations/${id}`,
-            {
-              method: "DELETE",
-              headers: getAuthHeaders(),
-            }
-          );
+    const response = await fetch(
+  `${import.meta.env.VITE_API_URL}/conversations/${id}`,
+  {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+  }
+);
 
       if (!response.ok) throw new Error("Unable to delete conversation");
 
