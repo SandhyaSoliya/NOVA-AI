@@ -16,6 +16,7 @@ import jwt
 from jwt.exceptions import InvalidTokenError
 from fastapi.security import OAuth2PasswordBearer
 
+
 # Environment variables
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -52,7 +53,10 @@ if not SECRET_KEY:
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
+
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+oauth2_scheme = HTTPBearer()
 # Create JWT access token
 def create_access_token(data: dict):
     to_encode = data.copy()
@@ -70,7 +74,10 @@ def create_access_token(data: dict):
     )
 
 # Get currently authenticated user
-def get_current_user(token: str = Depends(oauth2_scheme)):
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(oauth2_scheme)
+):
+    token = credentials.credentials
 
     credentials_exception = HTTPException(
         status_code=401,
