@@ -46,7 +46,62 @@ function parseNovaChoices(content) {
 const getAuthHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem("nova_token")}`,
 });
+let refreshPromise = null;
 
+const refreshAccessToken = async () => {
+  if (!refreshPromise) {
+    refreshPromise = fetch(
+      `${import.meta.env.VITE_API_URL}/refresh`,
+      {
+        method: "POST",
+        credentials: "same-origin",
+      }
+    )
+      .then(async (response) => {
+        if (!response.ok) return null;
+
+        const data = await response.json();
+
+        localStorage.setItem(
+          "nova_token",
+          data.access_token
+        );
+
+        return data.access_token;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+};
+
+const apiFetch = async (url, options = {}) => {
+  const makeRequest = (token) =>
+    fetch(url, {
+      ...options,
+      credentials: "same-origin",
+      headers: {
+        ...options.headers,
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+  const token = localStorage.getItem("nova_token");
+
+  let response = await makeRequest(token);
+
+  if (response.status === 401) {
+    const newToken = await refreshAccessToken();
+
+    if (newToken) {
+      response = await makeRequest(newToken);
+    }
+  }
+
+  return response;
+};
 function ChatApp()  {
   const [messages, setMessages] = useState([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -56,10 +111,19 @@ function ChatApp()  {
   const [conversationId, setConversationId] = useState(null);
   const [feedback, setFeedback] = useState({});
   const user = JSON.parse(localStorage.getItem("nova_user") || "null");
-const handleLogout = () => {
-  localStorage.removeItem("nova_token");
-  localStorage.removeItem("nova_user");
-  window.location.replace("/login");
+const handleLogout = async () => {
+  try {
+    await fetch(`${import.meta.env.VITE_API_URL}/logout`, {
+      method: "POST",
+      credentials: "same-origin",
+    });
+  } catch (error) {
+    console.error("Logout request failed:", error);
+  } finally {
+    localStorage.removeItem("nova_token");
+    localStorage.removeItem("nova_user");
+    window.location.replace("/login");
+  }
 };
   const handleInputChange = (e) => {
   setInput(e.target.value);
@@ -96,20 +160,31 @@ const handleLogout = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  const loadConversations = async () => {
-    try {
-             const response = await fetch(
-         `${import.meta.env.VITE_API_URL}/conversations`,
-         {
-           headers: getAuthHeaders(),
-         }
-       );
-      if (!response.ok) throw new Error("Failed to load chats");
-      setConversations(await response.json());
-    } catch (error) {
-      console.error("Conversation loading error:", error);
+const loadConversations = async () => {
+  try {
+    const response = await apiFetch(
+      `${import.meta.env.VITE_API_URL}/conversations`,
+      {
+        headers: getAuthHeaders(),
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.log("Chat history status:", response.status);
+      console.log("Chat history error:", errorData);
+      throw new Error(errorData.detail || "Failed to load chats");
     }
-  };
+
+    const data = await response.json();
+
+    console.log("Loaded conversations:", data);
+
+    setConversations(data);
+  } catch (error) {
+    console.error("Conversation loading error:", error);
+  }
+};
 
   const sendMessage = async () => {
     const text = input.trim();
@@ -125,7 +200,7 @@ const handleLogout = () => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/chat`, {
+      const response = await apiFetch(`${import.meta.env.VITE_API_URL}/chat`, {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -233,25 +308,30 @@ const regenerateResponse = async () => {
     inputRef.current?.focus();
   };
 
-  const openConversation = async (id) => {
-    if (loading) return;
+const openConversation = async (id) => {
+  if (loading) return;
 
-    try {
-     const response = await fetch(
-  `${import.meta.env.VITE_API_URL}/conversations/${id}`,
-  {
-    headers: getAuthHeaders(),
-  }
-);
-      if (!response.ok) throw new Error("Unable to open conversation");
+  try {
+    const response = await apiFetch(
+      `${import.meta.env.VITE_API_URL}/conversations/${id}`,
+      {
+        headers: getAuthHeaders(),
+      }
+    );
 
-      const data = await response.json();
-      setMessages(data.messages || []);
-      setConversationId(data.id);
-    } catch (error) {
-      alert(error.message);
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.log("Conversation error:", response.status, errorData);
+      throw new Error(errorData.detail || "Unable to open conversation");
     }
-  };
+
+    const data = await response.json();
+    setMessages(data.messages || []);
+    setConversationId(data.id);
+  } catch (error) {
+    alert(error.message);
+  }
+};
 
   const deleteConversation = async (id) => {
     if (loading) return;
@@ -261,7 +341,7 @@ const regenerateResponse = async () => {
     }
 
     try {
-    const response = await fetch(
+    const response = await apiFetch(
   `${import.meta.env.VITE_API_URL}/conversations/${id}`,
   {
     method: "DELETE",

@@ -1,6 +1,11 @@
 {
     "rewrites": [{
-        "source": "/(.*)",
-        "destination": "/"
-    }]
+            "source": "/api/:path*",
+            "destination": "https://nova-ai-backend-t8zx.onrender.com/:path*"
+        },
+        {
+            "source": "/(.*)",
+            "destination": "/"
+        }
+    ]
 }

@@ -17,6 +17,7 @@ const theme = localStorage.getItem("nova-theme") || "light";
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/login`, {
   method: "POST",
+  credentials: "same-origin",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ email, password }),
 });
