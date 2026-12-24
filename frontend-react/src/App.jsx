@@ -49,6 +49,7 @@ const getAuthHeaders = () => ({
 
 function ChatApp()  {
   const [messages, setMessages] = useState([]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [conversations, setConversations] = useState([]);
@@ -305,15 +306,33 @@ const handleCopy = async (text, copyKey) => {
 
   return (
     <div className="nova-app" data-theme={theme}>
-      <aside className="sidebar">
+      <aside
+           id="nova-sidebar"
+           className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}
+         >
+         <button
+             type="button"
+             className="mobile-sidebar-close"
+             onClick={() => setSidebarOpen(false)}
+             aria-label="Close sidebar"
+           >
+             ✕
+           </button>
         <div className="brand">
           <span className="brand-icon">✦</span>
           <span>NOVA AI</span>
         </div>
 
-        <button className="new-chat-btn" onClick={newChat}>
-          <span>＋</span> New Chat
-        </button>
+        <button
+            className="new-chat-btn"
+            onClick={() => {
+              if (loading) return;
+              newChat();
+              setSidebarOpen(false);
+            }}
+          >
+            <span>＋</span> New Chat
+          </button>
 
         <div className="sidebar-label">YOUR ASSISTANT</div>
 
@@ -339,7 +358,7 @@ const handleCopy = async (text, copyKey) => {
               >
                 <button
                   className="history-title"
-                  onClick={() => openConversation(chat.id)}
+                  onClick={() => {openConversation(chat.id); setSidebarOpen(false);}}
                   title={chat.title}
                   disabled={loading}
                 >
@@ -382,7 +401,18 @@ const handleCopy = async (text, copyKey) => {
 
       <main className="main-panel">
         <header className="topbar">
-          <div className="topbar-title">
+               <button
+                 className="mobile-menu-btn"
+                 onClick={() => setSidebarOpen(!sidebarOpen)}
+                 aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+                 aria-expanded={sidebarOpen}
+                 aria-controls="nova-sidebar"
+                 type="button"
+               >
+                 {sidebarOpen ? "✕" : "☰"}
+               </button>
+             
+               <div className="topbar-title">
             <h2>NOVA AI</h2>
             <span>Your intelligent assistant</span>
           </div>
